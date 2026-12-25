@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><meta name="description" content="Plan, create and track your daily vlogs.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>My Vlog Manager</title>
+<style>
+:root{--bg:#0b1220;--panel:#131e30;--panel2:#1a2940;--text:#f5f7fb;--muted:#9eacc1;--line:#29384f;--accent:#f4b942;--green:#48c78e;--red:#ff7474}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:84px}
+header{padding:22px 18px 16px;background:linear-gradient(135deg,#14243b,#101827);position:sticky;top:0;z-index:3;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:var(--accent);display:grid;place-items:center;color:#182235;font-weight:900;font-size:21px}
+h1{font-size:19px;margin:0}header p{margin:3px 0 0;color:var(--muted);font-size:12px}
+main{max-width:760px;margin:auto;padding:16px}.view{display:none}.view.active{display:block}
+.hero{background:linear-gradient(130deg,#213653,#17253a);padding:18px;border-radius:20px;border:1px solid #33445d;margin-bottom:16px}
+.eyebrow{color:var(--accent);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1.3px}
+.hero h2{margin:7px 0 4px;font-size:22px}.muted{color:var(--muted)}.progress{height:9px;background:#34445c;border-radius:10px;overflow:hidden;margin:13px 0 7px}.progress span{display:block;height:100%;background:var(--accent);width:0;transition:.2s}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px}.stat b{font-size:21px;display:block}.stat small{color:var(--muted);font-size:11px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px}.section-head h3{margin:0;font-size:16px}
+.task{display:flex;align-items:center;gap:11px;padding:13px;background:var(--panel);border:1px solid var(--line);border-radius:13px;margin:8px 0}
+.task input{width:20px;height:20px;accent-color:var(--green)}.task.done .task-name{text-decoration:line-through;color:var(--muted)}.task-name{flex:1}.tag{font-size:10px;color:var(--muted);background:var(--panel2);padding:4px 7px;border-radius:20px}
+button,.btn{border:0;border-radius:12px;background:var(--accent);color:#1b2638;font-weight:800;padding:11px 14px;font-size:13px;cursor:pointer}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button.danger{background:#492b35;color:#ffd9df}
+input,textarea,select{width:100%;background:#0e1929;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px;font:inherit;margin:6px 0 12px}
+textarea{min-height:90px;resize:vertical}label{font-size:12px;color:var(--muted);display:block}
+.formrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.idea,.entry{padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:8px 0;display:flex;justify-content:space-between;gap:10px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#101a2a;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:transparent;color:var(--muted);padding:8px 5px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;flex:1}nav button.active{color:var(--accent)}nav span{font-size:19px}
+.empty{color:var(--muted);text-align:center;padding:20px;font-size:13px}.note{font-size:11px;color:var(--muted);line-height:1.5}
+@media(min-width:600px){main{padding:22px}.task{padding:15px}}
+</style></head>
+<body>
+<header><div class="brand"><div class="logo">V</div><div><h1>My Vlog Manager</h1><p>Plan • Create • Publish • Grow</p></div></div></header>
+<main>
+<section id="dashboard" class="view active">
+ <div class="hero"><div class="eyebrow" id="todayLabel">YOUR CREATOR DASHBOARD</div><h2>Today's vlog progress</h2><div class="muted" id="progressText">0 of 8 tasks completed</div><div class="progress"><span id="progressBar"></span></div><small class="muted" id="progressFoot">Small steps, consistent uploads.</small></div>
+ <div class="stats"><div class="stat"><b id="doneCount">0</b><small>Completed</small></div><div class="stat"><b id="leftCount">8</b><small>Remaining</small></div><div class="stat"><b id="ideaCount">0</b><small>Saved ideas</small></div></div>
+ <div class="section-head"><h3>Daily checklist</h3><button class="secondary" onclick="resetTasks()">Reset day</button></div><div id="taskList"></div>
+</section>
+<section id="planner" class="view">
+ <div class="section-head"><h3>Content planner</h3></div>
+ <div class="card"><label>Content title / vlog topic</label><input id="planTitle" placeholder="e.g. Aaj gaon mein kya hua?"><div class="formrow"><div><label>Platform</label><select id="planPlatform"><option>Instagram Reel</option><option>Facebook Reel</option><option>YouTube Shorts</option><option>YouTube Long Video</option></select></div><div><label>Publish date</label><input type="date" id="planDate"></div></div><label>Status</label><select id="planStatus"><option>Idea</option><option>In production</option><option>Ready to upload</option><option>Published</option></select><button onclick="addPlan()">Save to planner</button></div>
+ <div class="section-head"><h3>Planned content</h3></div><div id="planList"></div>
+</section>
+<section id="ideas" class="view">
+ <div class="section-head"><h3>Vlog idea bank</h3></div><div class="card"><label>New vlog idea</label><textarea id="ideaInput" placeholder="Write your idea or hook..."></textarea><button onclick="addIdea()">Save idea</button></div><div id="ideaList"></div>
+</section>
+<section id="analytics" class="view">
+ <div class="section-head"><h3>Performance tracker</h3></div><div class="card"><label>Video title</label><input id="metricTitle" placeholder="Which vlog?"><div class="formrow"><div><label>Platform</label><select id="metricPlatform"><option>Instagram</option><option>Facebook</option><option>YouTube</option></select></div><div><label>Publish date</label><input type="date" id="metricDate"></div></div><div class="formrow"><div><label>Views</label><input type="number" min="0" id="metricViews" placeholder="0"></div><div><label>Likes</label><input type="number" min="0" id="metricLikes" placeholder="0"></div><div><label>Comments</label><input type="number" min="0" id="metricComments" placeholder="0"></div><div><label>Shares</label><input type="number" min="0" id="metricShares" placeholder="0"></div></div><button onclick="addMetric()">Save performance</button></div><div class="section-head"><h3>Saved results</h3></div><div id="metricList"></div>
+</section>
+<section id="settings" class="view">
+ <div class="section-head"><h3>App settings</h3></div>
+ <div class="card"><h3 style="margin-top:0">Install on Android</h3><p class="note">Open this app in Chrome after it is hosted on a secure HTTPS address. Tap Chrome menu (⋮) → Add to Home screen or Install app.</p><button class="secondary" onclick="installApp()" id="installBtn">Install app</button></div>
+ <div class="card" style="margin-top:12px"><h3 style="margin-top:0">Your data</h3><p class="note">Your checklist, ideas, planner and analytics are saved in this browser on this phone. Clearing browser data may erase them. Export a backup regularly.</p><button class="secondary" onclick="exportData()">Export backup</button> <button class="secondary" onclick="document.getElementById('importFile').click()">Import backup</button><input type="file" id="importFile" accept="application/json" hidden onchange="importData(event)"></div>
+ <div class="card" style="margin-top:12px"><h3 style="margin-top:0">About</h3><p class="note">My Vlog Manager · Version 1.0 · Built for daily mini-vlog creators.</p></div>
+</section>
+</main>
+<nav>
+<button class="active" data-view="dashboard"><span>⌂</span>Home</button><button data-view="planner"><span>▦</span>Planner</button><button data-view="ideas"><span>✎</span>Ideas</button><button data-view="analytics"><span>▥</span>Stats</button><button data-view="settings"><span>⚙</span>More</button>
+</nav>
+<script>
+const defaults=["Video shoot","Voice-over recording","CapCut video editing","Thumbnail design","Title, caption & hashtags","Instagram Reel upload","Facebook Reel upload","YouTube Shorts upload"];
+const today=()=>new Date().toISOString().slice(0,10);
+let data=JSON.parse(localStorage.getItem("mvm_data")||"{}");
+data.tasks=data.tasks||{};data.ideas=data.ideas||[];data.plans=data.plans||[];data.metrics=data.metrics||[];
+function save(){localStorage.setItem("mvm_data",JSON.stringify(data));render()}
+function taskKey(){return today()}
+function render(){
+ const t=data.tasks[taskKey()]||{};let done=defaults.filter(x=>t[x]).length;
+ document.getElementById("todayLabel").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"}).toUpperCase();
+ document.getElementById("progressText").textContent=`${done} of ${defaults.length} tasks completed`;
+ document.getElementById("progressBar").style.width=(done/defaults.length*100)+"%";
+ document.getElementById("progressFoot").textContent=done===8?"All done! Great work today.":"Keep going — one task at a time.";
+ document.getElementById("doneCount").textContent=done;document.getElementById("leftCount").textContent=8-done;document.getElementById("ideaCount").textContent=data.ideas.length;
+ document.getElementById("taskList").innerHTML=defaults.map((x,i)=>`<label class="task ${t[x]?'done':''}"><input type="checkbox" ${t[x]?'checked':''} onchange="toggleTask(${i},this.checked)"><span class="task-name">${x}</span><span class="tag">${t[x]?'Done':'To do'}</span></label>`).join("");
+ document.getElementById("ideaList").innerHTML=data.ideas.length?data.ideas.map((x,i)=>`<div class="idea"><span>${esc(x)}</span><button class="danger" onclick="removeItem('ideas',${i})">Delete</button></div>`).join(""):'<div class="empty">No ideas saved yet. Add your first vlog idea.</div>';
+ document.getElementById("planList").innerHTML=data.plans.length?data.plans.slice().reverse().map((x,i)=>`<div class="entry"><div><b>${esc(x.title)}</b><div class="note">${esc(x.platform)} · ${esc(x.date)} · ${esc(x.status)}</div></div><button class="danger" onclick="removeItem('plans',${data.plans.length-1-i})">Delete</button></div>`).join(""):'<div class="empty">No content planned yet.</div>';
+ document.getElementById("metricList").innerHTML=data.metrics.length?data.metrics.slice().reverse().map((x,i)=>`<div class="entry"><div><b>${esc(x.title)}</b><div class="note">${esc(x.platform)} · ${esc(x.date)}<br>Views ${x.views} · Likes ${x.likes} · Comments ${x.comments} · Shares ${x.shares}</div></div><button class="danger" onclick="removeItem('metrics',${data.metrics.length-1-i})">Delete</button></div>`).join(""):'<div class="empty">No performance records yet.</div>';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toggleTask(i,v){let k=taskKey();data.tasks[k]=data.tasks[k]||{};data.tasks[k][defaults[i]]=v;save()}
+function resetTasks(){if(confirm("Reset today's checklist?")){delete data.tasks[taskKey()];save()}}
+function addIdea(){let v=document.getElementById("ideaInput").value.trim();if(!v)return;data.ideas.push(v);document.getElementById("ideaInput").value="";save()}
+function addPlan(){let title=document.getElementById("planTitle").value.trim();if(!title){alert("Please enter a vlog title.");return}data.plans.push({title,platform:document.getElementById("planPlatform").value,date:document.getElementById("planDate").value||today(),status:document.getElementById("planStatus").value});document.getElementById("planTitle").value="";save()}
+function addMetric(){let title=document.getElementById("metricTitle").value.trim();if(!title){alert("Please enter a video title.");return}let n=id=>Math.max(0,Number(document.getElementById(id).value)||0);data.metrics.push({title,platform:document.getElementById("metricPlatform").value,date:document.getElementById("metricDate").value||today(),views:n("metricViews"),likes:n("metricLikes"),comments:n("metricComments"),shares:n("metricShares")});["metricTitle","metricViews","metricLikes","metricComments","metricShares"].forEach(id=>document.getElementById(id).value="");save()}
+function removeItem(key,i){if(confirm("Delete this item?")){data[key].splice(i,1);save()}}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="my-vlog-manager-backup.json";a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d||typeof d!=="object")throw 0;data={tasks:d.tasks||{},ideas:d.ideas||[],plans:d.plans||[],metrics:d.metrics||[]};save();alert("Backup imported.")}catch(_){alert("Invalid backup file.")}};r.readAsText(f)}
+let deferredPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;document.getElementById("installBtn").style.display="inline-block"});
+async function installApp(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null}else alert("If the app is hosted on HTTPS, open Chrome menu (⋮) and choose Install app or Add to Home screen.")}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));document.getElementById(b.dataset.view).classList.add("active")}));
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+document.getElementById("planDate").value=today();document.getElementById("metricDate").value=today();render();
+</script></body></html>
